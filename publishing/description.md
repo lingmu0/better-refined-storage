@@ -11,6 +11,7 @@ A Refined Storage addon that adds a searchable, vanilla-style network sidebar to
 - Deposit Inventory processes the main inventory, not the hotbar. Bulk deposits skip Refined Storage wireless grids so your network access item stays with you.
 - Vanilla-style panels and item slots. Counts remain above item models; a count of one is hidden, and large totals use K/M/B abbreviations.
 - Long search hints end in `...`. Search supports item names and registry names.
+- Optional JEI integration tells the ingredient list which screen area the sidebar occupies, preventing overlap.
 - Network access, item identity, and transferred quantities are checked on the server.
 
 ## Setup and compatibility

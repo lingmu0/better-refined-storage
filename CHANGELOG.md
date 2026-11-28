@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.12
+
+- Add optional JEI GUI-area integration so its ingredient list avoids the visible Refined Storage sidebar.
+- Compile against JEI 15.75.0 for Forge 1.20.1 and JEI 19.76.1 for NeoForge 1.21.1; JEI remains optional at runtime.
+
 ## 0.4.11
 
 - Rename the user-facing project to Better Refined Storage to make the primary Refined Storage integration clear.

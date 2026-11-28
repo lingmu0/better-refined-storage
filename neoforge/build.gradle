@@ -112,6 +112,8 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
     // Refined Storage is a required runtime dependency; the bridge resolves its API reflectively.
+    // JEI remains optional at runtime; this compile-only API powers the sidebar space handler.
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:${jei_version}"
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
