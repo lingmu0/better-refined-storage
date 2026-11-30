@@ -12,9 +12,13 @@ public final class SidebarTextRegression
         check("2".equals(SidebarText.amountLabel(2L)), "Two items must show their count");
         check("64".equals(SidebarText.amountLabel(64L)), "A full stack must show its count");
         check("999".equals(SidebarText.amountLabel(999L)), "Counts below one thousand remain exact");
-        check("1.0K".equals(SidebarText.amountLabel(1_000L)), "Thousands retain K notation");
-        check("1.0M".equals(SidebarText.amountLabel(1_000_000L)), "Millions retain M notation");
-        check("1.0B".equals(SidebarText.amountLabel(1_000_000_000L)), "Billions retain B notation");
+        check("1K".equals(SidebarText.amountLabel(1_000L)), "Thousands retain K notation");
+        check("1M".equals(SidebarText.amountLabel(1_000_000L)), "Millions retain M notation");
+        check("1B".equals(SidebarText.amountLabel(1_000_000_000L)), "Billions retain B notation");
+        check("999.9K".equals(SidebarText.amountLabel(999_999L)), "Labels below a boundary stay in their unit");
+        check("1.5T".equals(SidebarText.amountLabel(1_500_000_000_000L)), "Trillions use T notation");
+        check("1Qa".equals(SidebarText.amountLabel(1_000_000_000_000_000L)), "Quadrillions use Qa notation");
+        check("9.2Qi".equals(SidebarText.amountLabel(Long.MAX_VALUE)), "The largest stored amount fits Qi notation");
         Locale originalLocale = Locale.getDefault();
         try
         {
@@ -54,7 +58,7 @@ public final class SidebarTextRegression
                 }
             }
         }
-        System.out.println("Sidebar text regression passed: single-item counts, K/M/B, locales, English, Chinese and Unicode.");
+        System.out.println("Sidebar text regression passed: single-item counts, compact units, locales, English, Chinese and Unicode.");
     }
 
     private static void check(boolean condition, String message)

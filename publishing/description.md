@@ -4,12 +4,12 @@ A Refined Storage addon that adds a searchable, vanilla-style network sidebar to
 
 ## Features
 
-- A searchable item list beside compatible inventory and container screens. Refined Storage's own screens are excluded.
+- A searchable item list beside compatible inventory and container screens. Refined Storage, AE2 terminals, and Beyond Dimensions GUIs are excluded by default.
 - Refined Storage is the primary integration. Carry a bound, usable wireless grid or creative wireless grid in your inventory. Optional Curios support also recognizes wireless grids worn in accessory slots.
 - Left-click to extract a stack, right-click to extract one item, or click while carrying an item to deposit it.
 - Separate player and container Shift-transfer switches, plus one-click Deposit Inventory and Deposit Container buttons.
 - Deposit Inventory processes the main inventory, not the hotbar. Bulk deposits skip Refined Storage wireless grids so your network access item stays with you.
-- Vanilla-style panels and item slots. Counts remain above item models; a count of one is hidden, and large totals use K/M/B abbreviations.
+- Vanilla-style panels and item slots. A count of one is hidden. Totals of 1,000 or more use K through Qi abbreviations, with the exact amount shown on hover.
 - Long search hints end in `...`. Search supports item names and registry names.
 - Optional JEI integration tells the ingredient list which screen area the sidebar occupies, preventing overlap.
 - Network access, item identity, and transferred quantities are checked on the server.
@@ -30,6 +30,8 @@ Refined Storage is required. Curios is only needed if you want to wear a wireles
 Deposit Container is bound to **Z** by default. Deposit Inventory is unbound by default; assign it in Minecraft's Controls menu. Deposit shortcuts do not run while a text field is focused.
 
 Client settings are saved in `config/better_sophisticated_storage-settings.json`. `sidebarDisabled` hides the sidebar while keeping deposit shortcuts, and `disableConflictingKeys` can prevent another action from receiving the same deposit shortcut.
+
+Add full screen or menu class names to `guiBlacklist` to exclude additional GUIs. A package followed by `.*` matches the entire package. Restart the client to apply changes.
 
 ## Source and issues
 

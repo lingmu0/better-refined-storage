@@ -240,7 +240,8 @@ public final class StorageActions
     /** Intercepts a vanilla shift-click only when the corresponding setting is enabled. */
     public static boolean routeQuickMove(ServerPlayer player, AbstractContainerMenu menu, int slotId)
     {
-        if (player == null || menu == null || isSidebarHidden(player) || isSidebarDisabled(player)
+        if (player == null || menu == null || SidebarGuiBlacklist.isExcluded(menu.getClass())
+                || isSidebarHidden(player) || isSidebarDisabled(player)
                 || (player.isCreative() && menu == player.inventoryMenu)
                 || slotId < 0 || slotId >= menu.slots.size())
         {

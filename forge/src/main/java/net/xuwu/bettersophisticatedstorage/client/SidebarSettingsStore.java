@@ -2,6 +2,7 @@ package net.xuwu.bettersophisticatedstorage.client;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -17,6 +18,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Persists client-side sidebar preferences that are sent to the server when a screen opens. */
 public final class SidebarSettingsStore
@@ -31,6 +34,7 @@ public final class SidebarSettingsStore
     private static boolean sidebarHidden;
     private static boolean sidebarDisabled;
     private static boolean disableConflictingKeys;
+    private static List<String> guiBlacklist = List.of();
 
     private SidebarSettingsStore()
     {
@@ -40,7 +44,7 @@ public final class SidebarSettingsStore
     {
         loadIfNeeded();
         return new Settings(playerShift, containerShift, sidebarHidden, sidebarDisabled,
-                disableConflictingKeys);
+                disableConflictingKeys, guiBlacklist);
     }
 
     public static synchronized void set(boolean playerShiftEnabled, boolean containerShiftEnabled)
@@ -119,6 +123,10 @@ public final class SidebarSettingsStore
         Path file = settingsFile();
         if (!Files.isRegularFile(file))
         {
+            if (Files.notExists(file))
+            {
+                writeFile();
+            }
             return;
         }
 
@@ -150,6 +158,23 @@ public final class SidebarSettingsStore
             {
                 disableConflictingKeys = root.get("disableConflictingKeys").getAsBoolean();
             }
+            JsonElement blacklist = root.get("guiBlacklist");
+            if (blacklist != null && blacklist.isJsonArray())
+            {
+                List<String> entries = new ArrayList<>();
+                for (JsonElement element : blacklist.getAsJsonArray())
+                {
+                    if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString())
+                    {
+                        String rule = element.getAsString().trim();
+                        if (!rule.isEmpty())
+                        {
+                            entries.add(rule);
+                        }
+                    }
+                }
+                guiBlacklist = List.copyOf(entries);
+            }
         }
         catch (IOException | RuntimeException exception)
         {
@@ -162,12 +187,15 @@ public final class SidebarSettingsStore
         Path file = settingsFile();
         Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
         JsonObject root = new JsonObject();
-        root.addProperty("version", 3);
+        root.addProperty("version", 4);
         root.addProperty("playerShift", playerShift);
         root.addProperty("containerShift", containerShift);
         root.addProperty("sidebarHidden", sidebarHidden);
         root.addProperty("sidebarDisabled", sidebarDisabled);
         root.addProperty("disableConflictingKeys", disableConflictingKeys);
+        JsonArray blacklist = new JsonArray();
+        guiBlacklist.forEach(blacklist::add);
+        root.add("guiBlacklist", blacklist);
 
         try
         {
@@ -197,8 +225,24 @@ public final class SidebarSettingsStore
 
     public record Settings(boolean playerShift, boolean containerShift,
                            boolean sidebarHidden, boolean sidebarDisabled,
-                           boolean disableConflictingKeys)
+                           boolean disableConflictingKeys, List<String> guiBlacklist)
     {
+        public boolean isGuiBlacklisted(Class<?> type)
+        {
+            for (Class<?> candidate = type; candidate != null; candidate = candidate.getSuperclass())
+            {
+                String name = candidate.getName();
+                for (String rule : guiBlacklist)
+                {
+                    if (name.equals(rule) || (rule.endsWith(".*")
+                            && name.startsWith(rule.substring(0, rule.length() - 1))))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
     }
 }
 

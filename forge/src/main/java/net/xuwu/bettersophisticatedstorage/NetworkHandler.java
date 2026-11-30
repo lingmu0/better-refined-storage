@@ -29,7 +29,8 @@ import java.util.function.Supplier;
 /** Forge 1.20.1 packet channel for the portable-terminal storage sidebar. */
 public final class NetworkHandler
 {
-    private static final String PROTOCOL_VERSION = "1";
+    // Both sides must agree on which menus get extra sidebar slots.
+    private static final String PROTOCOL_VERSION = "2";
     private static final int MAX_SYNC_PACKET_BYTES = 921600;
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             BetterSophisticatedStorage.id("main"),

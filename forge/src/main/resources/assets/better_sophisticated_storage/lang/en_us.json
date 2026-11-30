@@ -10,6 +10,7 @@
   "better_sophisticated_storage.button.deposit_container": "Put Cont.",
   "better_sophisticated_storage.button.deposit_player": "Put Inv.",
   "better_sophisticated_storage.tooltip.shift_player": "Shift-transfer player inventory items to Refined Storage",
+  "better_sophisticated_storage.tooltip.stored_amount": "Stored: %s",
   "better_sophisticated_storage.tooltip.shift_container": "Shift-transfer open container items to Refined Storage",
   "better_sophisticated_storage.tooltip.deposit_container": "Deposit all eligible open-container items into Refined Storage",
   "better_sophisticated_storage.tooltip.deposit_player": "Deposit the player inventory, excluding the hotbar and wireless grid",

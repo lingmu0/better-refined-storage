@@ -40,7 +40,8 @@ public final class NetworkHandler
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event)
     {
-        PayloadRegistrar registrar = event.registrar("1");
+        // Both sides must agree on which menus get extra sidebar slots.
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playBidirectional(RequestSnapshotPacket.TYPE, RequestSnapshotPacket.STREAM_CODEC,
                 new DirectionalPayloadHandler<>(RequestSnapshotPacket::handle, RequestSnapshotPacket::handle));
         registrar.playBidirectional(SetShiftSettingsPacket.TYPE, SetShiftSettingsPacket.STREAM_CODEC,

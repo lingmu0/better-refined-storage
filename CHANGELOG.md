@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.13
+
+- Abbreviate storage counts from K through Qi, keep the count inside its slot, and show the exact total on hover.
+- Exclude Refined Storage, AE2 storage and pattern terminals, Beyond Dimensions, and other recognized terminal GUIs from the sidebar by default.
+- Support additional exclusions via the client's `guiBlacklist` setting. Use the host screen's normal Shift behavior in excluded GUIs.
+- Update the network protocol for the new menu slot layout. Update both client and server together.
+
 ## 0.4.12
 
 - Add optional JEI GUI-area integration so its ingredient list avoids the visible Refined Storage sidebar.

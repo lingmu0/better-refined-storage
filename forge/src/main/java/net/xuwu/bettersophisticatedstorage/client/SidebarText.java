@@ -1,11 +1,12 @@
 package net.xuwu.bettersophisticatedstorage.client;
 
-import java.util.Locale;
 import java.util.function.ToIntFunction;
 
 /** Width-aware text fitting with the active font's metrics and Unicode-safe truncation. */
 public final class SidebarText
 {
+    private static final String[] AMOUNT_UNITS = {"", "K", "M", "B", "T", "Qa", "Qi"};
+
     private SidebarText()
     {
     }
@@ -17,19 +18,16 @@ public final class SidebarText
         {
             return null;
         }
-        if (amount >= 1_000_000_000L)
+        int unit = 0;
+        long tenths = 0;
+        while (amount >= 1_000L)
         {
-            return String.format(Locale.ROOT, "%.1fB", amount / 1_000_000_000.0D);
+            tenths = amount % 1_000L / 100L;
+            amount /= 1_000L;
+            unit++;
         }
-        if (amount >= 1_000_000L)
-        {
-            return String.format(Locale.ROOT, "%.1fM", amount / 1_000_000.0D);
-        }
-        if (amount >= 1_000L)
-        {
-            return String.format(Locale.ROOT, "%.1fK", amount / 1_000.0D);
-        }
-        return Long.toString(amount);
+        String whole = Long.toString(amount);
+        return (tenths == 0L ? whole : whole + "." + tenths) + AMOUNT_UNITS[unit];
     }
 
     public static String ellipsize(String text, int maxWidth, ToIntFunction<String> width)

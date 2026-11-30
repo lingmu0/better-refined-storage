@@ -1,5 +1,6 @@
 package net.xuwu.bettersophisticatedstorage.client;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.Font;
@@ -15,6 +16,7 @@ import net.xuwu.bettersophisticatedstorage.NetworkHandler;
 import net.xuwu.bettersophisticatedstorage.common.NetworkStorageSlot;
 import net.xuwu.bettersophisticatedstorage.common.StorageSnapshot;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Renders a compact searchable storage view beside supported container screens. */
@@ -151,9 +153,23 @@ public final class SidebarRenderer
                 }
                 ItemStack renderStack = slot.copyViewStack();
                 graphics.renderItem(renderStack, slotX, slotY);
-                // Vanilla raises decorations above the item model (Z + 200) and restores the pose.
-                graphics.renderItemDecorations(font, renderStack, slotX, slotY,
-                        SidebarText.amountLabel(slot.getStoredAmount()));
+                String label = SidebarText.amountLabel(slot.getStoredAmount());
+                if (label == null || font.width(label) <= 17)
+                {
+                    graphics.renderItemDecorations(font, renderStack, slotX, slotY, label);
+                }
+                else
+                {
+                    graphics.renderItemDecorations(font, renderStack, slotX, slotY);
+                    // Use the vanilla decoration depth and keep the whole label inside its cell.
+                    int width = font.width(label);
+                    float scale = 17.0F / width;
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(slotX + 17, slotY + 16 - 8 * scale, 200);
+                    graphics.pose().scale(scale, scale, 1.0F);
+                    graphics.drawString(font, label, -width, 0, 0xFFFFFFFF, true);
+                    graphics.pose().popPose();
+                }
             }
         }
         renderWidgets(host, graphics, mouseX, mouseY, partialTick);
@@ -273,11 +289,23 @@ public final class SidebarRenderer
         renderButtonTooltip(host, mouseX, mouseY);
     }
 
-    /** Lets the normal container tooltip renderer show the item under the real sidebar slot. */
+    /** Shows the exact total when the item label is abbreviated. */
     public static boolean renderStorageTooltip(SidebarScreenAccess host, GuiGraphics graphics,
                                                int mouseX, int mouseY)
     {
-        return false;
+        NetworkStorageSlot slot = findSlotAt(host, mouseX, mouseY);
+        if (slot == null || slot.getStoredAmount() < 1_000L || !host.bss$getCarried().isEmpty())
+        {
+            return false;
+        }
+
+        Minecraft minecraft = Minecraft.getInstance();
+        ItemStack stack = slot.copyViewStack();
+        List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, stack));
+        lines.add(Component.translatable("better_sophisticated_storage.tooltip.stored_amount",
+                Long.toString(slot.getStoredAmount())).withStyle(ChatFormatting.GRAY));
+        graphics.renderTooltip(minecraft.font, lines, stack.getTooltipImage(), stack, mouseX, mouseY);
+        return true;
     }
 
     private static void renderButtonTooltip(SidebarScreenAccess host, int mouseX, int mouseY)

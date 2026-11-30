@@ -16,7 +16,7 @@ public abstract class ServerPlayerMixin
     @Inject(method = "initMenu", at = @At("TAIL"))
     private void bss$addNetworkSlots(AbstractContainerMenu menu, CallbackInfo callbackInfo)
     {
-        if (menu == null || bss$isExcludedMenu(menu))
+        if (menu == null)
         {
             return;
         }
@@ -25,14 +25,6 @@ public abstract class ServerPlayerMixin
         access.bss$ensureNetworkSlots(0, 0);
         ServerPlayer player = (ServerPlayer) (Object) this;
         access.bss$getNetworkSlots().forEach(slot -> slot.bindPlayer(player));
-    }
-
-    @org.spongepowered.asm.mixin.Unique
-    private static boolean bss$isExcludedMenu(AbstractContainerMenu menu)
-    {
-        String className = menu.getClass().getName();
-        return className.startsWith("com.wintercogs.beyonddimensions.")
-                || className.startsWith("com.refinedmods.refinedstorage.");
     }
 
     @Inject(method = "tick", at = @At("TAIL"))

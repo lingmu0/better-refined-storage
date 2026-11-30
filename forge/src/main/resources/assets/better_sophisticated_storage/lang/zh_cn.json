@@ -1,5 +1,6 @@
 {
   "better_sophisticated_storage.search": "搜索精致存储网络",
+  "better_sophisticated_storage.tooltip.stored_amount": "库存数量：%s",
   "better_sophisticated_storage.network": "精致存储",
   "better_sophisticated_storage.deposit_container": "存入容器",
   "better_sophisticated_storage.deposit_player": "存入背包",

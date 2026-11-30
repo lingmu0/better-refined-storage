@@ -10,6 +10,7 @@ import net.minecraft.core.NonNullList;
 import net.xuwu.bettersophisticatedstorage.NetworkHandler;
 import net.xuwu.bettersophisticatedstorage.common.NetworkStorageMenuAccess;
 import net.xuwu.bettersophisticatedstorage.common.NetworkStorageSlot;
+import net.xuwu.bettersophisticatedstorage.common.SidebarGuiBlacklist;
 import net.xuwu.bettersophisticatedstorage.common.StorageActions;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -77,7 +78,7 @@ public abstract class AbstractContainerMenuMixin implements NetworkStorageMenuAc
     @Override
     public void bss$ensureNetworkSlots(int x, int y)
     {
-        if (bss$isNetworkSlotExcludedMenu() || !bss$networkSlots.isEmpty())
+        if (!bss$networkSlots.isEmpty() || SidebarGuiBlacklist.isExcluded(getClass()))
         {
             return;
         }
@@ -104,20 +105,14 @@ public abstract class AbstractContainerMenuMixin implements NetworkStorageMenuAc
     private void bss$ensureNetworkSlotsBeforeSync(int stateId, int slotId, ItemStack stack,
                                                     CallbackInfo callbackInfo)
     {
-        if (!bss$isNetworkSlotExcludedMenu())
-        {
-            bss$ensureNetworkSlots(0, 0);
-        }
+        bss$ensureNetworkSlots(0, 0);
     }
 
     @Inject(method = "initializeContents", at = @At("HEAD"))
     private void bss$ensureNetworkSlotsBeforeContents(int stateId, List<ItemStack> items,
                                                         ItemStack carried, CallbackInfo callbackInfo)
     {
-        if (!bss$isNetworkSlotExcludedMenu())
-        {
-            bss$ensureNetworkSlots(0, 0);
-        }
+        bss$ensureNetworkSlots(0, 0);
     }
 
     @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
@@ -132,16 +127,6 @@ public abstract class AbstractContainerMenuMixin implements NetworkStorageMenuAc
             StorageActions.handleSidebarClick(serverPlayer, networkSlot, button, clickType);
             NetworkHandler.sendSnapshot(serverPlayer);
             callbackInfo.cancel();
-            return;
-        }
-
-        if (clickType == ClickType.QUICK_MOVE && player instanceof ServerPlayer serverPlayer)
-        {
-            if (StorageActions.routeQuickMove(serverPlayer, menu, slotId))
-            {
-                NetworkHandler.sendSnapshot(serverPlayer);
-                callbackInfo.cancel();
-            }
         }
     }
 
@@ -161,14 +146,5 @@ public abstract class AbstractContainerMenuMixin implements NetworkStorageMenuAc
         return slot instanceof NetworkStorageSlot ? ItemStack.EMPTY : slot.getItem();
     }
 
-    @Unique
-    private boolean bss$isNetworkSlotExcludedMenu()
-    {
-        String className = ((Object) this).getClass().getName();
-        return className.startsWith("com.wintercogs.beyonddimensions.")
-                || className.startsWith("com.refinedmods.refinedstorage.")
-                || className.equals("net.minecraft.client.gui.screens.inventory."
-                + "CreativeModeInventoryScreen$ItemPickerMenu");
-    }
 }
 

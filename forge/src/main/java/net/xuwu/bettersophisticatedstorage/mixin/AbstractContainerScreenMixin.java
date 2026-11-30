@@ -24,6 +24,7 @@ import net.xuwu.bettersophisticatedstorage.client.SidebarScreenAccess;
 import net.xuwu.bettersophisticatedstorage.client.SidebarSettingsStore;
 import net.xuwu.bettersophisticatedstorage.common.NetworkStorageMenuAccess;
 import net.xuwu.bettersophisticatedstorage.common.NetworkStorageSlot;
+import net.xuwu.bettersophisticatedstorage.common.SidebarGuiBlacklist;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -54,6 +55,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     @Unique private SidebarDisplayEvent bss$sidebarDisplayEvent;
     @Unique private net.xuwu.bettersophisticatedstorage.client.SidebarScrollWidget bss$scrollWidget;
     @Unique private boolean bss$consumeSidebarMouseRelease;
+    @Unique private boolean bss$sidebarExcluded;
     @Unique private final List<NetworkStorageSlot> bss$sidebarSlots = new ArrayList<>();
     @Unique private List<ItemStack> bss$lastSidebarView = List.of();
     @Unique private int bss$sidebarX;
@@ -68,12 +70,17 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     @Inject(method = "init", at = @At("TAIL"))
     private void bss$initSidebar(CallbackInfo callbackInfo)
     {
+        SidebarSettingsStore.Settings settings = SidebarSettingsStore.get();
+        bss$sidebarExcluded = (Object) this instanceof CreativeModeInventoryScreen
+                || SidebarGuiBlacklist.isExcluded(getClass())
+                || settings.isGuiBlacklisted(getClass())
+                || (menu != null && (SidebarGuiBlacklist.isExcluded(menu.getClass())
+                    || settings.isGuiBlacklisted(menu.getClass())));
         if (bss$isSidebarExcludedScreen())
         {
             return;
         }
 
-        SidebarSettingsStore.Settings settings = SidebarSettingsStore.get();
         ClientStorageState.setSidebarHidden(settings.sidebarHidden());
         if (settings.sidebarDisabled())
         {
@@ -196,7 +203,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
         }
     }
 
-    /** Let vanilla render the normal item tooltip for the real sidebar slot. */
+    /** Add the exact stored amount to the tooltip for an abbreviated sidebar count. */
     @Inject(method = "renderTooltip", at = @At("HEAD"), cancellable = true)
     private void bss$renderStorageTooltip(GuiGraphics graphics, int mouseX, int mouseY,
                                           CallbackInfo callbackInfo)
@@ -311,21 +318,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     @Override
     public boolean bss$isSidebarExcludedScreen()
     {
-        return bss$isBeyondScreen() || bss$isCreativeScreen();
-    }
-
-    @Unique
-    private boolean bss$isBeyondScreen()
-    {
-        String className = this.getClass().getName();
-        return className.startsWith("com.wintercogs.beyonddimensions.")
-                || className.startsWith("com.refinedmods.refinedstorage.");
-    }
-
-    @Unique
-    private boolean bss$isCreativeScreen()
-    {
-        return (Object) this instanceof CreativeModeInventoryScreen;
+        return bss$sidebarExcluded;
     }
 
     @Unique
